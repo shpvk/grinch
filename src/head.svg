@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110"><defs>
+        <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+          <stop offset="0" stop-color="#d4ef7a"/><stop offset=".6" stop-color="#8cc63f"/><stop offset="1" stop-color="#5b9424"/>
+        </radialGradient>
+        <filter id="fur"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+      </defs><path filter="url(#fur)" fill="url(#skin)" d="M50 28 C76 28 92 52 90 74 C88 96 70 107 50 107 C30 107 12 96 10 74 C8 52 24 28 50 28Z"/></svg>
