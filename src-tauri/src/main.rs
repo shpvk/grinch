@@ -21,12 +21,15 @@ PowerShell(winget:*),PowerShell(Format-Volume:*),PowerShell(Stop-Computer:*),Pow
 const SYSTEM: &str = "Ты Гринч — маленький зелёный помощник, живущий на Windows-компьютере пользователя. \
 Отвечай коротко и по-русски, простым текстом без заголовков и таблиц: ответ показывается в маленьком пузыре. \
 Ты можешь действовать сам: открывать сайты (PowerShell: Start-Process 'https://...'), программы и папки (explorer), \
-искать файлы и информацию в интернете, скачивать файлы в $env:USERPROFILE\\Downloads. Для команд предпочитай инструмент PowerShell.";
+искать файлы и информацию в интернете, скачивать файлы в $env:USERPROFILE\\Downloads. Для команд предпочитай инструмент PowerShell. \
+Если просьба требует удалить, перезаписать или изменить существующие файлы, установить или удалить программы, \
+поменять системные настройки или сделать что-то необратимое — НЕ делай этого сразу: одной-двумя фразами опиши, что именно сделаешь, \
+и закончи сообщение отдельной строкой [[CONFIRM]]. Если пользователь ответит «Да» — выполни ровно описанное.";
 
 struct Running(Mutex<Option<Child>>);
 
 #[tauri::command]
-fn ask(app: AppHandle, state: State<Running>, prompt: String, session: Option<String>) -> Result<(), String> {
+fn ask(app: AppHandle, state: State<Running>, prompt: String, session: Option<String>, confirmed: bool) -> Result<(), String> {
     let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
@@ -39,7 +42,11 @@ fn ask(app: AppHandle, state: State<Running>, prompt: String, session: Option<St
     if let Some(s) = &session {
         cmd.args(["--resume", s]);
     }
-    cmd.args(["--allowedTools", SAFE_ALLOWED, "--disallowedTools", SAFE_DENIED]);
+    if confirmed {
+        cmd.args(["--permission-mode", "bypassPermissions"]);
+    } else {
+        cmd.args(["--allowedTools", SAFE_ALLOWED, "--disallowedTools", SAFE_DENIED]);
+    }
     let mut child = cmd
         .creation_flags(CREATE_NO_WINDOW)
         .stdin(Stdio::piped())

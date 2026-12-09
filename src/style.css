@@ -16,7 +16,11 @@ body { display: flex; flex-direction: column; justify-content: flex-end; padding
 #log .err { color: #ff8f7a; }
 #status { color: #9a948a; font-size: 12px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #status:empty { display: none; }
-#bubble[hidden] { display: none; }
+#confirm { display: flex; gap: 8px; margin-top: 10px; }
+#bubble[hidden], #confirm[hidden] { display: none; }
+button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; cursor: pointer; }
+#yes { background: #6fae2c; color: #fff; }
+#no { background: #3a383e; color: #f2efe9; }
 
 #bar { display: flex; align-items: center; gap: 10px; }
 #input { flex: 1; background: rgba(28, 27, 31, .94); color: inherit; border: 1px solid #3a383e; border-radius: 22px;
