@@ -97,7 +97,43 @@ listen("hidden", () => sleep(true));
 
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { send(e.target.value); e.target.value = ""; }
+  // hold Space = push-to-talk; the OS key repeat is what tells a hold from a tap
+  if (e.code === "Space" && e.repeat) {
+    e.preventDefault();
+    if (!listening && !busy) startListening();
+  }
 });
+$("input").addEventListener("keyup", (e) => {
+  if (e.code === "Space" && listening) stopListening();
+});
+
+let listening = false;
+async function startListening() {
+  listening = true;
+  const input = $("input");
+  input.value = input.value.replace(/ +$/, ""); // drop the spaces typed before the hold kicked in
+  input.placeholder = "🎙 Слушаю… отпусти пробел";
+  mood("listening");
+  try { await invoke("rec_start"); } catch (err) { listening = false; voiceError(err); }
+}
+async function stopListening() {
+  listening = false;
+  const input = $("input");
+  input.placeholder = "Распознаю…";
+  mood("thinking");
+  try {
+    const text = await invoke("rec_stop");
+    input.placeholder = "Что сделать?";
+    mood("idle");
+    if (text) { send((input.value + " " + text).trim()); input.value = ""; }
+  } catch (err) { voiceError(err); }
+}
+function voiceError(err) {
+  $("input").placeholder = "Что сделать?";
+  add("user", "🎙");
+  add("bot err", String(err));
+  mood("error");
+}
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") busy ? invoke("cancel") : (sleep(true), win.hide());
   if (e.ctrlKey && e.key.toLowerCase() === "n" && !busy) {

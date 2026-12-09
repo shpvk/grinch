@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod voice;
+
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
@@ -171,6 +173,7 @@ fn register_autostart() {
 fn main() {
     tauri::Builder::default()
         .manage(Running(Mutex::new(None)))
+        .manage(voice::Recorder::default())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, sc, ev| {
@@ -199,7 +202,7 @@ fn main() {
             let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
             TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("Grinch — Alt+`  ·  Alt+Esc спрятать  ·  Ctrl+N новый чат")
+                .tooltip("Grinch — Alt+`  ·  Alt+Esc спрятать  ·  зажать пробел — голос  ·  Ctrl+N новый чат")
                 .menu(&Menu::with_items(app, &[&quit])?)
                 .on_menu_event(|app, e| {
                     if e.id() == "quit" {
@@ -209,7 +212,7 @@ fn main() {
                 .build(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ask, cancel, open_history, save_image])
+        .invoke_handler(tauri::generate_handler![ask, cancel, open_history, save_image, voice::rec_start, voice::rec_stop])
         .run(tauri::generate_context!())
         .expect("error while running Grinch");
 }
