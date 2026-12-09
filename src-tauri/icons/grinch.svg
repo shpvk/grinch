@@ -1,17 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 110 110" aria-label="Grinch">
-      
-      <defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 110 110"><defs>
         <radialGradient id="skin" cx="45%" cy="40%" r="65%">
           <stop offset="0" stop-color="#d4ef7a"/><stop offset=".6" stop-color="#8cc63f"/><stop offset="1" stop-color="#5b9424"/>
         </radialGradient>
         <filter id="fur"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-      </defs>
+      </defs><path filter="url(#fur)" fill="url(#skin)" d="M50 28 C76 28 92 52 90 74 C88 96 70 107 50 107 C30 107 12 96 10 74 C8 52 24 28 50 28Z"/>
       <path class="tuft" d="M50 32 C46 20 56 14 50 3 M50 32 C55 21 66 20 70 9 M50 32 C49 24 40 20 38 14" stroke="#b5dc55" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path filter="url(#fur)" fill="url(#skin)" d="M50 28 C76 28 92 52 90 74 C88 96 70 107 50 107 C30 107 12 96 10 74 C8 52 24 28 50 28Z"/>
-      <g class="eye"><ellipse cx="37" cy="64" rx="8" ry="5.5" fill="#f4dcb2" stroke="#c0562f" stroke-width="1"/><circle class="iris" cx="39" cy="64" r="3.4" fill="#3fa39a"/><circle class="iris" cx="39" cy="64" r="1.6" fill="#111"/></g>
-      <g class="eye"><ellipse cx="63" cy="64" rx="8" ry="5.5" fill="#f4dcb2" stroke="#c0562f" stroke-width="1"/><circle class="iris" cx="61" cy="64" r="3.4" fill="#3fa39a"/><circle class="iris" cx="61" cy="64" r="1.6" fill="#111"/></g>
-      <path class="brow" d="M25 55 Q36 54 46 62" stroke="#3e6d17" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-      <path class="brow" d="M75 55 Q64 54 54 62" stroke="#3e6d17" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-      <ellipse cx="50" cy="75" rx="4" ry="3" fill="#5e9b25"/>
-      <path class="mouth" d="M24 78 Q50 104 76 78 Q50 92 24 78Z" fill="#6b2f22" stroke="#2f4f12" stroke-width="2" stroke-linejoin="round"/>
+      <g class="eye"><ellipse cx="37" cy="65" rx="8" ry="5.5" fill="#f4dcb2" stroke="#c0562f" stroke-width="1"/><circle class="iris" cx="39.5" cy="66" r="3.4" fill="#3fa39a"/><circle class="iris" cx="39.5" cy="66" r="1.6" fill="#111"/><path d="M29.2 63 A8 5.5 0 0 1 44.9 65.8 Z" fill="#7cb636" stroke="#3e6d17" stroke-width="1.2" stroke-linejoin="round"/></g>
+      <g class="eye"><ellipse cx="63" cy="65" rx="8" ry="5.5" fill="#f4dcb2" stroke="#c0562f" stroke-width="1"/><circle class="iris" cx="60.5" cy="66" r="3.4" fill="#3fa39a"/><circle class="iris" cx="60.5" cy="66" r="1.6" fill="#111"/><path d="M70.8 63 A8 5.5 0 0 0 55.1 65.8 Z" fill="#7cb636" stroke="#3e6d17" stroke-width="1.2" stroke-linejoin="round"/></g>
+      <path class="brow" d="M25 54 Q36 54 47 62" stroke="#355f12" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      <path class="brow" d="M75 54 Q64 54 53 62" stroke="#355f12" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="76" rx="4.5" ry="3" fill="#5e9b25"/>
+      <path class="mouth" d="M32 92 Q50 80 68 92 Q50 86 32 92Z" fill="#6b2f22" stroke="#2f4f12" stroke-width="2.2" stroke-linejoin="round"/>
     </svg>
