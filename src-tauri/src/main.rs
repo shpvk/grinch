@@ -82,6 +82,21 @@ fn ask(app: AppHandle, state: State<Running>, prompt: String, session: Option<St
     Ok(())
 }
 
+// full history lives in the agent session itself: resume it interactively in Windows Terminal
+#[tauri::command]
+fn open_history(app: AppHandle, session: String) -> Result<(), String> {
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let resume = [AGENT, "--resume", &session, "--model", MODEL, "--setting-sources", "project", "--strict-mcp-config"];
+    Command::new("wt")
+        .arg("-d")
+        .arg(&dir)
+        .args(resume)
+        .spawn()
+        .or_else(|_| Command::new("cmd").current_dir(&dir).args(["/c", "start", "Grinch"]).args(resume).spawn())
+        .map(|_| ())
+        .map_err(|e| format!("Не удалось открыть терминал: {e}"))
+}
+
 #[tauri::command]
 fn cancel(state: State<Running>) {
     if let Some(c) = state.0.lock().unwrap().as_mut() {
@@ -166,7 +181,7 @@ fn main() {
                 .build(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ask, cancel])
+        .invoke_handler(tauri::generate_handler![ask, cancel, open_history])
         .run(tauri::generate_context!())
         .expect("error while running Grinch");
 }

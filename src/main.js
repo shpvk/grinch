@@ -46,6 +46,7 @@ function send(prompt, confirmed = false) {
   if (!prompt || busy) return;
   busy = true;
   $("confirm").hidden = true;
+  $("log").innerHTML = ""; // bubble shows only the latest exchange; full history is in the terminal
   add("user", prompt);
   answer = { el: add("bot", ""), text: "" };
   $("status").textContent = "думаю…";
@@ -100,6 +101,7 @@ document.addEventListener("keydown", (e) => {
     mood("idle");
   }
 });
+$("history").onclick = () => session && invoke("open_history", { session }).catch((e) => add("bot err", String(e)));
 $("yes").onclick = () => send("Да, выполняй.", true);
 $("no").onclick = () => send("Нет, не делай.");
 $("grinch").addEventListener("mousedown", () => win.startDragging());
