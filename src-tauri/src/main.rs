@@ -134,10 +134,11 @@ fn main() {
         .manage(Running(Mutex::new(None)))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _sc, ev| {
+                .with_handler(|app, sc, ev| {
                     if ev.state() == ShortcutState::Pressed {
                         if let Some(w) = app.get_webview_window("main") {
-                            toggle(&w);
+                            // Alt+Esc hides even when another window has focus
+                            if sc.key == Code::Escape { hide(&w) } else { toggle(&w) }
                         }
                     }
                 })
@@ -150,10 +151,12 @@ fn main() {
                 place(&w);
             }
             app.global_shortcut().register(Shortcut::new(Some(Modifiers::ALT), Code::Backquote))?;
+            // shortcut: takes over Windows' own Alt+Esc (cycle windows) for good; register only while visible if that matters
+            let _ = app.global_shortcut().register(Shortcut::new(Some(Modifiers::ALT), Code::Escape));
             let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
             TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("Grinch — Alt+`  ·  Esc спрятать  ·  Ctrl+N новый чат")
+                .tooltip("Grinch — Alt+`  ·  Alt+Esc спрятать  ·  Ctrl+N новый чат")
                 .menu(&Menu::with_items(app, &[&quit])?)
                 .on_menu_event(|app, e| {
                     if e.id() == "quit" {
