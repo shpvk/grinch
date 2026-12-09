@@ -26,6 +26,8 @@ Under the fur is a headless CLI agent, so it runs on **your regular subscription
 
 - **Shows up on a hotkey** from anywhere, and hides just as fast.
 - **Does things, not just talks:** "open YouTube", "find my resume.pdf", "find a video about cats". He really opens, finds and plays it. No lists of options, no "shall I open it?".
+- **Listens.** Hold `Space` in the input, talk, let go: speech is transcribed locally with Whisper and sent.
+- **Sees screenshots.** Paste one with `Ctrl+V` (e.g. after `Win+Shift+S`) or drag an image onto the window.
 - **Keeps it short.** One or two sentences, with a sigh.
 - **Remembers the conversation** until you say "forget it" (Ctrl+N). The bubble shows only the latest reply; the full history opens in a terminal via the small ⧉ button.
 - **Asks before anything nasty.** Deleting, overwriting or installing happens only after you click "Да, делай" (Yes, do it).
@@ -39,6 +41,8 @@ Under the fur is a headless CLI agent, so it runs on **your regular subscription
 | `Alt` + `` ` `` | Summon the Grinch / send him away |
 | `Alt` + `Esc` | Send him away, even while another window has focus |
 | `Esc` | Send him away (or cancel, if he is still thinking) |
+| Hold `Space` | Talk (push-to-talk) |
+| `Ctrl` + `V` | Attach a screenshot |
 | `Ctrl` + `N` | New conversation |
 | Drag by the head | Move him somewhere else |
 
@@ -86,11 +90,14 @@ npm run build    # build the installer -> src-tauri/target/release/bundle/nsis/
 
 The installer puts the Grinch in `%LOCALAPPDATA%\Grinch`; on first launch he adds himself to startup. To turn that off: Task Manager → Startup apps.
 
+### Voice (optional)
+
+Put the [whisper.cpp](https://github.com/ggml-org/whisper.cpp/releases) CPU build (`whisper-cli.exe` + its `.dll` files from `whisper-bin-x64.zip`) and the [`ggml-small.bin`](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small.bin) model (~470 MB) into `%LOCALAPPDATA%\local.grinch.app\whisper`. Nothing runs while you are not talking; a short phrase takes ~2–3 s of CPU to transcribe.
+
 > The Grinch speaks Russian out of the box. To change that, edit the `SYSTEM` prompt in `src-tauri/src/main.rs` and the UI strings in `src/`.
 
 ## 🗺️ What's next
 
-- [ ] Voice input: hold the hotkey and talk
 - [ ] The Grinch points a finger at the window you need
 - [ ] Confirmation for every risky tool call, right in the bubble
 - [ ] Even less memory while hidden

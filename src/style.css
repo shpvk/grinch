@@ -58,3 +58,6 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 .shot { width: 52px; height: 40px; border-radius: 8px; background: #2a292e center / cover; border: 1px solid #3a383e;
   cursor: pointer; font-size: 10px; color: #b9b3a8; overflow: hidden; padding: 2px; word-break: break-all; }
 .shot:hover { border-color: #ff8f7a; opacity: .7; }
+#grinch.listening { animation: listen 1s ease-in-out infinite; }
+#grinch.listening .iris { transform: translate(-1px, -1.5px); }
+@keyframes listen { 50% { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(255, 90, 70, .8)); } }
