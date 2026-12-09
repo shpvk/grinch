@@ -2,6 +2,7 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 const win = window.__TAURI__.window.getCurrentWindow();
 const $ = (id) => document.getElementById(id);
+const CONFIRM = "[[CONFIRM]]";
 
 let session = null;
 let busy = false;
@@ -21,7 +22,7 @@ function add(cls, text) {
 
 function addText(t) {
   answer.text += (answer.text ? "\n\n" : "") + t;
-  answer.el.textContent = answer.text.trim();
+  answer.el.textContent = answer.text.replace(CONFIRM, "").trim();
   $("log").scrollTop = $("log").scrollHeight;
   mood("talking");
 }
@@ -31,15 +32,16 @@ function describeTool(c) {
   return `⚙ ${c.name}: ${i.command || i.url || i.query || i.pattern || i.file_path || ""}`;
 }
 
-function send(prompt) {
+function send(prompt, confirmed = false) {
   prompt = prompt.trim();
   if (!prompt || busy) return;
   busy = true;
+  $("confirm").hidden = true;
   add("user", prompt);
   answer = { el: add("bot", ""), text: "" };
   $("status").textContent = "думаю…";
   mood("thinking");
-  invoke("ask", { prompt, session }).catch((e) => done(String(e)));
+  invoke("ask", { prompt, session, confirmed }).catch((e) => done(String(e)));
 }
 
 function done(errText) {
@@ -52,6 +54,7 @@ function done(errText) {
     return;
   }
   mood("idle");
+  if (answer.text.includes(CONFIRM)) $("confirm").hidden = false;
 }
 
 listen("agent-line", ({ payload }) => {
@@ -81,7 +84,10 @@ document.addEventListener("keydown", (e) => {
     session = null;
     $("log").innerHTML = "";
     $("bubble").hidden = true;
+    $("confirm").hidden = true;
     mood("idle");
   }
 });
+$("yes").onclick = () => send("Да, выполняй.", true);
+$("no").onclick = () => send("Нет, не делай.");
 $("grinch").addEventListener("mousedown", () => win.startDragging());
