@@ -48,3 +48,4 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 #grinch.error .mouth { transform: scaleY(-.6); }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @keyframes talk { to { transform: scaleY(.45); } }
+.asleep, .asleep * { animation-play-state: paused !important; }

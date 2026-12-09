@@ -102,9 +102,14 @@ fn place(w: &WebviewWindow) {
     }
 }
 
+fn hide(w: &WebviewWindow) {
+    let _ = w.emit("hidden", ());
+    let _ = w.hide();
+}
+
 fn toggle(w: &WebviewWindow) {
     if w.is_visible().unwrap_or(false) {
-        let _ = w.hide();
+        hide(w);
     } else {
         let _ = w.show();
         let _ = w.set_focus();
