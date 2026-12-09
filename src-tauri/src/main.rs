@@ -172,6 +172,14 @@ fn register_autostart() {
 
 fn main() {
     tauri::Builder::default()
+        // a second launch would crash on the taken hotkey; show the running grinch instead
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(w) = app.get_webview_window("main") {
+                if !w.is_visible().unwrap_or(false) {
+                    toggle(&w);
+                }
+            }
+        }))
         .manage(Running(Mutex::new(None)))
         .manage(voice::Recorder::default())
         .plugin(
