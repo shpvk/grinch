@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const CONFIRM = "[[CONFIRM]]";
 
 let session = null;
+let shots = []; // { path, url } attached to the next message
 document.body.classList.add("asleep"); // window starts hidden
 let busy = false;
 let answer = null; // { el, text }
@@ -43,11 +44,17 @@ function describeTool(c) {
 
 function send(prompt, confirmed = false) {
   prompt = prompt.trim();
-  if (!prompt || busy) return;
+  if ((!prompt && !shots.length) || busy) return;
+  const shown = prompt + (shots.length ? `  🖼×${shots.length}` : "");
+  if (shots.length) {
+    prompt = (prompt || "Что на скриншоте?") +
+      "\n\nПриложенные изображения (посмотри их инструментом Read):\n" + shots.map((s) => s.path).join("\n");
+    clearShots();
+  }
   busy = true;
   $("confirm").hidden = true;
   $("log").innerHTML = ""; // bubble shows only the latest exchange; full history is in the terminal
-  add("user", prompt);
+  add("user", shown);
   answer = { el: add("bot", ""), text: "" };
   $("status").textContent = "думаю…";
   mood("thinking");
@@ -95,12 +102,41 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") busy ? invoke("cancel") : (sleep(true), win.hide());
   if (e.ctrlKey && e.key.toLowerCase() === "n" && !busy) {
     session = null;
+    clearShots();
     $("log").innerHTML = "";
     $("bubble").hidden = true;
     $("confirm").hidden = true;
     mood("idle");
   }
 });
+function renderShots() {
+  $("shots").replaceChildren(...shots.map((s, i) => {
+    const el = document.createElement("div");
+    el.className = "shot";
+    el.title = "Убрать";
+    if (s.url) el.style.backgroundImage = `url(${s.url})`;
+    else el.textContent = s.path.split(/[\\/]/).pop();
+    el.onclick = () => { shots.splice(i, 1); renderShots(); };
+    return el;
+  }));
+}
+function clearShots() { shots.forEach((s) => s.url && URL.revokeObjectURL(s.url)); shots = []; renderShots(); }
+
+// Ctrl+V a screenshot, like in the regular chat
+$("input").addEventListener("paste", async (e) => {
+  const files = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+  if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) {
+    const ext = f.type.split("/")[1].replace("jpeg", "jpg");
+    try {
+      const path = await invoke("save_image", new Uint8Array(await f.arrayBuffer()), { headers: { ext } });
+      shots.push({ path, url: URL.createObjectURL(f) });
+    } catch (err) { add("bot err", String(err)); }
+  }
+  renderShots();
+});
+
 $("history").onclick = () => session && invoke("open_history", { session }).catch((e) => add("bot err", String(e)));
 $("yes").onclick = () => send("Да, выполняй.", true);
 $("no").onclick = () => send("Нет, не делай.");

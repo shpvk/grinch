@@ -99,6 +99,28 @@ fn open_history(app: AppHandle, session: String) -> Result<(), String> {
         .map_err(|e| format!("Не удалось открыть терминал: {e}"))
 }
 
+// pasted screenshot arrives as raw bytes; the agent then looks at the file with its Read tool
+#[tauri::command]
+fn save_image(app: AppHandle, request: tauri::ipc::Request) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Пустая картинка".into());
+    };
+    let ext = match request.headers().get("ext").and_then(|v| v.to_str().ok()) {
+        Some(e @ ("png" | "jpg" | "gif" | "webp")) => e,
+        _ => "png",
+    };
+    let dir = shots_dir(&app)?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+    let path = dir.join(format!("{ms}.{ext}"));
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+fn shots_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("shots"))
+}
+
 #[tauri::command]
 fn cancel(state: State<Running>) {
     if let Some(c) = state.0.lock().unwrap().as_mut() {
@@ -167,6 +189,10 @@ fn main() {
             if let Some(w) = app.get_webview_window("main") {
                 place(&w);
             }
+            // pasted screenshots only matter for the current run, so start clean
+            if let Ok(dir) = shots_dir(app.handle()) {
+                let _ = std::fs::remove_dir_all(dir);
+            }
             app.global_shortcut().register(Shortcut::new(Some(Modifiers::ALT), Code::Backquote))?;
             // shortcut: takes over Windows' own Alt+Esc (cycle windows) for good; register only while visible if that matters
             let _ = app.global_shortcut().register(Shortcut::new(Some(Modifiers::ALT), Code::Escape));
@@ -183,7 +209,7 @@ fn main() {
                 .build(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ask, cancel, open_history])
+        .invoke_handler(tauri::generate_handler![ask, cancel, open_history, save_image])
         .run(tauri::generate_context!())
         .expect("error while running Grinch");
 }

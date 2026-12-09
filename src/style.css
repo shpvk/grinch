@@ -53,3 +53,8 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 #history { position: absolute; top: 6px; right: 6px; padding: 0; width: 22px; height: 22px; border-radius: 6px;
   background: transparent; color: #9a948a; font-size: 13px; line-height: 22px; opacity: .6; }
 #history:hover { opacity: 1; background: #3a383e; color: #f2efe9; }
+#shots { display: flex; gap: 6px; flex-wrap: wrap; margin-right: 86px; }
+#shots:empty { display: none; }
+.shot { width: 52px; height: 40px; border-radius: 8px; background: #2a292e center / cover; border: 1px solid #3a383e;
+  cursor: pointer; font-size: 10px; color: #b9b3a8; overflow: hidden; padding: 2px; word-break: break-all; }
+.shot:hover { border-color: #ff8f7a; opacity: .7; }
