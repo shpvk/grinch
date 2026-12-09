@@ -1,9 +1,86 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::io::{BufRead, BufReader, Read, Write};
+use std::os::windows::process::CommandExt;
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{Emitter, Manager, PhysicalPosition, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+const AGENT: &str = "claude"; // headless CLI agent, logged in with the user's subscription
+const MODEL: &str = "sonnet";
+const TOOLS: &str = "Bash,PowerShell,Read,Glob,Grep,WebSearch,WebFetch,Edit,Write";
+const SAFE_ALLOWED: &str = "Read,Glob,Grep,WebSearch,WebFetch,Bash,PowerShell";
+// shortcut: prefix deny rules are best-effort (a chained or aliased command can slip by); upgrade to --permission-prompt-tool with in-bubble approval if this matters
+const SAFE_DENIED: &str = "Edit,Write,Bash(rm:*),Bash(rmdir:*),Bash(del:*),Bash(winget:*),\
+PowerShell(Remove-Item:*),PowerShell(rm:*),PowerShell(del:*),PowerShell(rmdir:*),PowerShell(ri:*),\
+PowerShell(winget:*),PowerShell(Format-Volume:*),PowerShell(Stop-Computer:*),PowerShell(Restart-Computer:*)";
+const SYSTEM: &str = "Ты Гринч — маленький зелёный помощник, живущий на Windows-компьютере пользователя. \
+Отвечай коротко и по-русски, простым текстом без заголовков и таблиц: ответ показывается в маленьком пузыре. \
+Ты можешь действовать сам: открывать сайты (PowerShell: Start-Process 'https://...'), программы и папки (explorer), \
+искать файлы и информацию в интернете, скачивать файлы в $env:USERPROFILE\\Downloads. Для команд предпочитай инструмент PowerShell.";
+
+struct Running(Mutex<Option<Child>>);
+
+#[tauri::command]
+fn ask(app: AppHandle, state: State<Running>, prompt: String, session: Option<String>) -> Result<(), String> {
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+
+    let mut cmd = Command::new(AGENT);
+    // isolated: no user hooks/memory files/MCP, so a small context and no side effects from the user's setup
+    cmd.current_dir(&dir)
+        .args(["-p", "--output-format", "stream-json", "--verbose", "--model", MODEL])
+        .args(["--setting-sources", "project", "--strict-mcp-config", "--tools", TOOLS])
+        .args(["--append-system-prompt", SYSTEM]);
+    if let Some(s) = &session {
+        cmd.args(["--resume", s]);
+    }
+    cmd.args(["--allowedTools", SAFE_ALLOWED, "--disallowedTools", SAFE_DENIED]);
+    let mut child = cmd
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Не удалось запустить агента: {e}"))?;
+
+    // prompt via stdin: no quoting issues, and a prompt starting with "-" is not read as a flag
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(prompt.as_bytes()).map_err(|e| e.to_string())?;
+    drop(stdin);
+
+    let out = child.stdout.take().unwrap();
+    let mut err = child.stderr.take().unwrap();
+    *state.0.lock().unwrap() = Some(child);
+
+    std::thread::spawn(move || {
+        let err_reader = std::thread::spawn(move || {
+            let mut s = String::new();
+            let _ = err.read_to_string(&mut s);
+            s
+        });
+        for line in BufReader::new(out).lines().map_while(Result::ok) {
+            let _ = app.emit("agent-line", line);
+        }
+        let stderr = err_reader.join().unwrap_or_default();
+        if let Some(mut c) = app.state::<Running>().0.lock().unwrap().take() {
+            let _ = c.wait();
+        }
+        let _ = app.emit("agent-done", stderr);
+    });
+    Ok(())
+}
+
+#[tauri::command]
+fn cancel(state: State<Running>) {
+    if let Some(c) = state.0.lock().unwrap().as_mut() {
+        let _ = c.kill();
+    }
+}
 
 // bottom-right corner once at startup; after that the user may drag the grinch anywhere
 fn place(w: &WebviewWindow) {
@@ -30,6 +107,7 @@ fn toggle(w: &WebviewWindow) {
 
 fn main() {
     tauri::Builder::default()
+        .manage(Running(Mutex::new(None)))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _sc, ev| {
@@ -59,6 +137,7 @@ fn main() {
                 .build(app)?;
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![ask, cancel])
         .run(tauri::generate_context!())
         .expect("error while running Grinch");
 }
