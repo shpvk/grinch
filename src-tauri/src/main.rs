@@ -127,7 +127,7 @@ fn main() {
             let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
             TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("Grinch — Alt+`  ·  Esc спрятать")
+                .tooltip("Grinch — Alt+`  ·  Esc спрятать  ·  Ctrl+N новый чат")
                 .menu(&Menu::with_items(app, &[&quit])?)
                 .on_menu_event(|app, e| {
                     if e.id() == "quit" {
