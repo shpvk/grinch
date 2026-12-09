@@ -101,6 +101,7 @@ document.addEventListener("keydown", (e) => {
     mood("idle");
   }
 });
+$("history").onclick = () => session && invoke("open_history", { session }).catch((e) => add("bot err", String(e)));
 $("yes").onclick = () => send("Да, выполняй.", true);
 $("no").onclick = () => send("Нет, не делай.");
 $("grinch").addEventListener("mousedown", () => win.startDragging());

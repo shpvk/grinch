@@ -50,3 +50,6 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 @keyframes talk { to { transform: scaleY(.45); } }
 .asleep, .asleep * { animation-play-state: paused !important; }
 #log::-webkit-scrollbar { display: none; }
+#history { position: absolute; top: 6px; right: 6px; padding: 0; width: 22px; height: 22px; border-radius: 6px;
+  background: transparent; color: #9a948a; font-size: 13px; line-height: 22px; opacity: .6; }
+#history:hover { opacity: 1; background: #3a383e; color: #f2efe9; }
