@@ -8,9 +8,8 @@ body { display: flex; flex-direction: column; justify-content: flex-end; padding
   margin-right: 40px; position: relative; }
 #bubble::after { content: ""; position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px;
   background: inherit; transform: rotate(45deg); border-radius: 3px; }
-#log { overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-#log .user { color: #b9b3a8; margin-top: 10px; }
-#log .user:first-child { margin-top: 0; }
+#log { overflow-y: auto; scrollbar-width: none; padding-right: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#log .user { color: #b9b3a8; }
 #log .user::before { content: "› "; }
 #log .bot { margin-top: 4px; }
 #log .err { color: #ff8f7a; }
@@ -50,3 +49,4 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @keyframes talk { to { transform: scaleY(.45); } }
 .asleep, .asleep * { animation-play-state: paused !important; }
+#log::-webkit-scrollbar { display: none; }

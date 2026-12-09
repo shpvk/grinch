@@ -46,6 +46,7 @@ function send(prompt, confirmed = false) {
   if (!prompt || busy) return;
   busy = true;
   $("confirm").hidden = true;
+  $("log").innerHTML = ""; // bubble shows only the latest exchange; full history is in the terminal
   add("user", prompt);
   answer = { el: add("bot", ""), text: "" };
   $("status").textContent = "думаю…";
