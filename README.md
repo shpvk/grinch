@@ -94,9 +94,3 @@ The installer puts the Grinch in `%LOCALAPPDATA%\Grinch`; on first launch he add
 - [ ] The Grinch points a finger at the window you need
 - [ ] Confirmation for every risky tool call, right in the bubble
 - [ ] Even less memory while hidden
-
----
-
-<div align="center">
-<sub>Made with grumbling. A personal fan project: the character is drawn from scratch and is not affiliated with the Grinch rights holders.</sub>
-</div>
