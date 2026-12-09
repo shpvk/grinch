@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
 use tauri::{Emitter, Manager, PhysicalPosition, WebviewWindow};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -44,6 +46,17 @@ fn main() {
                 place(&w);
             }
             app.global_shortcut().register(Shortcut::new(Some(Modifiers::ALT), Code::Backquote))?;
+            let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
+            TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("Grinch — Alt+`  ·  Esc спрятать")
+                .menu(&Menu::with_items(app, &[&quit])?)
+                .on_menu_event(|app, e| {
+                    if e.id() == "quit" {
+                        app.exit(0)
+                    }
+                })
+                .build(app)?;
             Ok(())
         })
         .run(tauri::generate_context!())
