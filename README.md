@@ -4,8 +4,8 @@
 
 # grinch
 
-**Ворчливый зелёный помощник, который живёт у тебя на рабочем столе.**
-*Терпеть не может твои вопросы. Отвечает на все.*
+**A grumpy green helper that lives on your desktop.**
+*Hates your questions. Answers every one of them.*
 
 ![Windows](https://img.shields.io/badge/Windows-11-3e6d17?style=flat-square)
 ![Tauri](https://img.shields.io/badge/Tauri-2-8cc63f?style=flat-square)
@@ -15,85 +15,88 @@
 
 ---
 
-> *«Опять ты. Ну что тебе открыть на этот раз?»*
-> — Гринч, каждый раз, когда ты жмёшь Alt+`
+> *"You again. Fine. What do you want me to open this time?"*
+> — the Grinch, every time you press Alt+`
 
-Гринч — это маленькая пушистая зелёная голова в углу экрана. Жмёшь хоткей, он вылезает, щурится, выслушивает и делает: открывает сайты, программы и папки, ищет файлы, гуглит, качает. Потом прячется обратно и ворчит про себя.
+The Grinch is a small, furry green head in the corner of your screen. Press the hotkey and he pops out, squints, listens, and gets it done: opens sites, apps and folders, finds files, searches the web, downloads stuff. Then he hides again, grumbling to himself.
 
-Под шерстью — CLI-агент в headless-режиме, поэтому работает на **твоей обычной подписке**, без API-ключей.
+Under the fur is a headless CLI agent, so it runs on **your regular subscription**. No API keys needed.
 
-## 🎄 Что умеет
+## 🎄 What he does
 
-- **Появляется по хоткею** откуда угодно и прячется так же быстро.
-- **Делает, а не только болтает:** «открой ютуб», «найди мой резюме.pdf», «скачай последний релиз VS Code» — и правда открывает, находит, качает.
-- **Помнит разговор**, пока не скажешь «забудь» (Ctrl+N). Вся история — в терминале по кнопке ⧉.
-- **Спрашивает перед гадостями.** Удалить, перезаписать, установить — только после твоего «Да, делай».
-- **Живая морда:** моргает, подпрыгивает, когда думает, шевелит ртом, когда отвечает, и грустнеет, когда что-то сломалось.
-- **Сам запускается** вместе с Windows и сидит в трее.
+- **Shows up on a hotkey** from anywhere, and hides just as fast.
+- **Does things, not just talks:** "open YouTube", "find my resume.pdf", "find a video about cats". He really opens, finds and plays it. No lists of options, no "shall I open it?".
+- **Keeps it short.** One or two sentences, with a sigh.
+- **Remembers the conversation** until you say "forget it" (Ctrl+N). The bubble shows only the latest reply; the full history opens in a terminal via the small ⧉ button.
+- **Asks before anything nasty.** Deleting, overwriting or installing happens only after you click "Да, делай" (Yes, do it).
+- **A living face:** blinks, bobs while thinking, moves his mouth while answering, and goes gray when something breaks.
+- **Starts with Windows** and sits in the tray.
 
-## ⌨️ Хоткеи
+## ⌨️ Hotkeys
 
-| Клавиши | Что будет |
+| Keys | What happens |
 |---|---|
-| `Alt` + `` ` `` | Позвать Гринча / прогнать Гринча |
-| `Alt` + `Esc` | Прогнать Гринча, даже если ты смотришь в другое окно |
-| `Esc` | Прогнать (или отменить, если она ещё думает) |
-| `Ctrl` + `N` | Новый разговор |
-| Тащить за голову | Пересадить в другое место |
+| `Alt` + `` ` `` | Summon the Grinch / send him away |
+| `Alt` + `Esc` | Send him away, even while another window has focus |
+| `Esc` | Send him away (or cancel, if he is still thinking) |
+| `Ctrl` + `N` | New conversation |
+| Drag by the head | Move him somewhere else |
 
-## 🧪 Как устроена
+## 🧪 How it works
 
 ```
-Alt+`  ──►  прозрачное окно Tauri (WebView2) ── зелёная морда + пузырь
-                     │  запрос через stdin
+Alt+`  ──►  transparent Tauri window (WebView2) ── green face + speech bubble
+                     │  prompt via stdin
                      ▼
-            агент -p --output-format stream-json   ← твоя подписка
-                     │  инструменты
+            agent -p --output-format stream-json   ← your subscription
+                     │  tools
                      ▼
-            PowerShell · поиск · WebFetch · файлы (только чтение)
+            PowerShell · web search · WebFetch · files (read-only)
 ```
 
-- Каждый запрос — отдельный процесс агента, разговор продолжается через `--resume`. Между запросами в фоне ничего не крутится.
-- Агент запускается **изолированно**: без твоих хуков, файлов памяти и MCP-серверов. Контекст маленький, лимит тратится меньше.
-- Модель задаётся константой `MODEL` в `src-tauri/src/main.rs`.
+- Every request is a separate agent process; the conversation continues via `--resume`. Nothing runs in the background between requests.
+- The agent runs **isolated**: none of your hooks, memory files or MCP servers. Small context, less of your limit spent.
+- The model is set by the `MODEL` constant in `src-tauri/src/main.rs`.
 
-## 🛡️ Чего Гринч не сделает без спроса
+## 🛡️ What the Grinch won't do without asking
 
-По умолчанию разрешены чтение, поиск, веб и PowerShell. Запрещены правка и запись файлов, `Remove-Item`/`rm`/`del`, `winget`, выключение компьютера. Если нужно что-то из этого, Гринч опишет план и покажет кнопки **«Да, делай» / «Нет»**. Только после «Да» запрос выполняется без ограничений.
+By default he may read, search, browse and run PowerShell. Editing or writing files, `Remove-Item`/`rm`/`del`, `winget` and shutting down the PC are blocked. If a request needs any of that, he describes the plan and shows **"Да, делай" / "Нет"** (Yes / No) buttons. Only after "Yes" does the request run without restrictions.
 
-> ⚠️ Запреты — это правила по началу команды, а не песочница. Хитро собранную команду они могут пропустить. Не давай Гринчу ничего такого, чего не доверил бы самому себе в три часа ночи.
+> ⚠️ These blocks are command-prefix rules, not a sandbox. A cleverly chained command can slip past them. Don't give the Grinch anything you wouldn't trust yourself with at 3 a.m.
 
-## 🍃 Сколько ест
+## 🍃 How much he eats
 
-| Состояние | CPU | Память |
+| State | CPU | Memory |
 |---|---|---|
-| Спрятана | ~0% | ~176 МБ (почти всё — WebView2) |
-| На экране, скучает | ~4% одного ядра | столько же |
-| Думает | сколько скушает агент | + процесс агента на время ответа |
+| Hidden | ~0% | ~176 MB (almost all of it WebView2) |
+| On screen, bored | ~4% of one core | same |
+| Thinking | whatever the agent eats | + the agent process while answering |
 
-Пушистость нарисована один раз и не перерисовывается, анимации ставятся на паузу, когда Гринч спрятан. Сердце, может, и на два размера меньше, но аппетит скромный.
+The fur is rendered once and never repainted, and all animations pause while the Grinch is hidden. His heart may be two sizes too small, but so is his appetite.
 
-## 🔧 Собрать самому
+## 🔧 Build it yourself
 
-Нужно: Windows 10/11, [Rust](https://rustup.rs), Visual Studio Build Tools (C++), Node.js и CLI-агент, в котором ты уже залогинен (команда из константы `AGENT` в `src-tauri/src/main.rs` должна быть в PATH).
+You need: Windows 10/11, [Rust](https://rustup.rs), Visual Studio Build Tools (C++), Node.js, and a CLI agent you are already logged in to (the command from the `AGENT` constant in `src-tauri/src/main.rs` must be on PATH).
 
 ```powershell
 npm install
-npm run dev      # запустить в режиме разработки
-npm run build    # собрать установщик -> src-tauri/target/release/bundle/nsis/
+npm run dev      # run in development mode
+npm run build    # build the installer -> src-tauri/target/release/bundle/nsis/
 ```
 
-Установщик ставит Гринча в `%LOCALAPPDATA%\Grinch`, при первом запуске он прописывается в автозагрузку. Отключить: Диспетчер задач → «Автозагрузка».
+The installer puts the Grinch in `%LOCALAPPDATA%\Grinch`; on first launch he adds himself to startup. To turn that off: Task Manager → Startup apps.
 
-## 🗺️ Что дальше
+> The Grinch speaks Russian out of the box. To change that, edit the `SYSTEM` prompt in `src-tauri/src/main.rs` and the UI strings in `src/`.
 
-- [ ] Голосовой ввод: зажал хоткей — говоришь
-- [ ] Гринч показывает пальцем на нужное окно
-- [ ] Подтверждение опасных действий прямо по каждому вызову инструмента
-- [ ] Ещё меньше памяти, когда спрятана
+## 🗺️ What's next
+
+- [ ] Voice input: hold the hotkey and talk
+- [ ] The Grinch points a finger at the window you need
+- [ ] Confirmation for every risky tool call, right in the bubble
+- [ ] Even less memory while hidden
 
 ---
 
 <div align="center">
-<sub>Сделано с ворчанием. Фанатский проект для себя: персонаж нарисован с нуля, с правообладателями Гринча никак не связан.</sub>
+<sub>Made with grumbling. A personal fan project: the character is drawn from scratch and is not affiliated with the Grinch rights holders.</sub>
 </div>
