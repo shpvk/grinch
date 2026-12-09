@@ -117,6 +117,18 @@ fn toggle(w: &WebviewWindow) {
     }
 }
 
+// HKCU Run key: starts with Windows; can be turned off in Task Manager > Startup apps
+#[cfg(not(debug_assertions))]
+fn register_autostart() {
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = Command::new("reg")
+            .args(["add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "Grinch", "/t", "REG_SZ", "/f", "/d"])
+            .arg(format!("\"{}\"", exe.display()))
+            .creation_flags(CREATE_NO_WINDOW)
+            .status();
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Running(Mutex::new(None)))
@@ -132,6 +144,8 @@ fn main() {
                 .build(),
         )
         .setup(|app| {
+            #[cfg(not(debug_assertions))]
+            register_autostart();
             if let Some(w) = app.get_webview_window("main") {
                 place(&w);
             }
