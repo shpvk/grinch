@@ -137,6 +137,16 @@ $("input").addEventListener("paste", async (e) => {
   renderShots();
 });
 
+// drop image files from Explorer onto the window
+window.__TAURI__.webview.getCurrentWebview().onDragDropEvent(({ payload }) => {
+  if (payload.type !== "drop") return;
+  const imgs = payload.paths.filter((p) => /\.(png|jpe?g|gif|webp|bmp)$/i.test(p));
+  if (!imgs.length) return;
+  shots.push(...imgs.map((path) => ({ path })));
+  renderShots();
+  $("input").focus();
+});
+
 $("history").onclick = () => session && invoke("open_history", { session }).catch((e) => add("bot err", String(e)));
 $("yes").onclick = () => send("Да, выполняй.", true);
 $("no").onclick = () => send("Нет, не делай.");
