@@ -11,6 +11,14 @@ let answer = null; // { el, text }
 
 function mood(m) { $("grinch").setAttribute("class", m); }
 
+// blink on a timer instead of an infinite CSS animation: zero repaints between blinks
+setInterval(() => {
+  if (document.body.classList.contains("asleep")) return;
+  const b = $("grinch").classList;
+  b.add("blink");
+  setTimeout(() => b.remove("blink"), 140);
+}, 4000);
+
 function add(cls, text) {
   const el = document.createElement("div");
   el.className = cls;

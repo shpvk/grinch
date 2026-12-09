@@ -32,11 +32,12 @@ button { border: 0; border-radius: 10px; padding: 6px 14px; font: inherit; curso
 #grinch img, #grinch .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #grinch img { filter: drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
 #grinch .face * { transform-box: fill-box; transform-origin: center; }
-.eye { animation: blink 4s infinite; }
+.eye { transition: transform .08s; }
+#grinch.blink .eye { transform: scaleY(.1); }
 .iris { transition: transform .2s; }
 .brow, .mouth, .tuft { transition: transform .2s; }
-.tuft { transform-origin: bottom; animation: sway 3s ease-in-out infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.tuft { transform-origin: bottom; }
+#grinch.thinking .tuft, #grinch.talking .tuft { animation: sway 1.2s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(6deg); } }
 
 #grinch.thinking { animation: bob .9s ease-in-out infinite; }
