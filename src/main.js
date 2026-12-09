@@ -5,10 +5,19 @@ const $ = (id) => document.getElementById(id);
 const CONFIRM = "[[CONFIRM]]";
 
 let session = null;
+document.body.classList.add("asleep"); // window starts hidden
 let busy = false;
 let answer = null; // { el, text }
 
 function mood(m) { $("grinch").setAttribute("class", m); }
+
+// blink on a timer instead of an infinite CSS animation: zero repaints between blinks
+setInterval(() => {
+  if (document.body.classList.contains("asleep")) return;
+  const b = $("grinch").classList;
+  b.add("blink");
+  setTimeout(() => b.remove("blink"), 140);
+}, 4000);
 
 function add(cls, text) {
   const el = document.createElement("div");
@@ -73,13 +82,16 @@ listen("agent-line", ({ payload }) => {
 });
 
 listen("agent-done", ({ payload }) => done(answer?.err || payload || (answer?.text ? "" : "Пустой ответ")));
-listen("shown", () => $("input").focus());
+// hidden WebView2 keeps painting, so stop all animations while the grinch is away
+const sleep = (on) => document.body.classList.toggle("asleep", on);
+listen("shown", () => { sleep(false); $("input").focus(); });
+listen("hidden", () => sleep(true));
 
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { send(e.target.value); e.target.value = ""; }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") busy ? invoke("cancel") : win.hide();
+  if (e.key === "Escape") busy ? invoke("cancel") : (sleep(true), win.hide());
   if (e.ctrlKey && e.key.toLowerCase() === "n" && !busy) {
     session = null;
     $("log").innerHTML = "";
